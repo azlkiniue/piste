@@ -59,6 +59,7 @@ const RULES: [RegExp, string][] = [
 	[/Mohammed bin Rashid|\bMBRSC\b/i, 'MBRSC'],
 	[/Saudi Space (?:Agency|Commission)/i, 'SSA'],
 	[/Turkish Space Agency|\bTUA\b/i, 'TUA'],
+	[/Upper Atmosphere Research Commission|\bSUPARCO\b/i, 'SUPARCO'],
 	// LL2 files Tuva Atasever, Türkiye's second astronaut, under Turkmenistan's agency — a slip for Turkey's.
 	[/Turkmenistan National Space Agency/i, 'TUA'],
 	[/Hungarian Ministry of Foreign Affairs|\bHUNOR\b/i, 'HUNOR'],
@@ -206,6 +207,7 @@ const RESEARCHED: Record<string, string[]> = {
 	// The agency that sent them, where the sources name another.
 	'Sultan bin Salman Al Saud': ['ARABSAT'], // flew to deploy ARABSAT's satellite; LL2: a Saudi research institute
 	'Alper Gezeravcı': ['TUA', 'Axiom Space'], // Türkiye's first astronaut, selected by TUA; LL2: Turkish Air Force
+	'Muhammad Zeeshan Ali': ['SUPARCO'], // Pakistan's first astronaut, a guest on China's Shenzhou 24; Supercluster: CMSA
 	'Marcos Pontes': ['AEB'], // Brazil's Centenary Mission; Supercluster: NASA, which trained him
 	'Ilan Ramon': ['ISA'], // Supercluster: NASA
 	'Chris Hadfield': ['CSA'] // Supercluster adds NASA

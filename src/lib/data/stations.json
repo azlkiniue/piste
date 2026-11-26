@@ -1165,6 +1165,14 @@
       "start": "2026-05-24",
       "end": null,
       "ongoing": true
+    },
+    {
+      "slug": "shenzhou-24",
+      "station": "tiangong",
+      "name": "Shenzhou 24",
+      "start": "2026-11-25",
+      "end": null,
+      "ongoing": true
     }
   ]
 }

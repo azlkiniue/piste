@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-04T05:26:59.790Z",
-  "asOf": "2026-11-04",
+  "generatedAt": "2026-11-26T10:15:17.783Z",
+  "asOf": "2026-11-26",
   "sources": [
     {
       "name": "Wikidata",
@@ -24,19 +24,19 @@
     }
   ],
   "counts": {
-    "people": 787,
-    "flights": 1607,
-    "inSpace": 10,
-    "orbital": 1426,
+    "people": 789,
+    "flights": 1610,
+    "inSpace": 13,
+    "orbital": 1429,
     "suborbital": 181,
     "countries": 56,
-    "agencies": 38
+    "agencies": 39
   },
   "coverage": {
-    "genderKnown": 787,
-    "withImage": 767,
-    "withAgency": 787,
-    "realLandingFlights": 1607,
+    "genderKnown": 789,
+    "withImage": 769,
+    "withAgency": 789,
+    "realLandingFlights": 1610,
     "approxFlights": 0
   },
   "inSpaceUnmatched": []

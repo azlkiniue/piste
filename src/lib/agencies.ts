@@ -55,6 +55,7 @@ export const AGENCIES: Record<string, Agency> = {
 	},
 	SSA: { name: 'Saudi Space Agency', note: 'Saudi Space Commission (SSC) until June 2023' },
 	SSAU: { name: 'State Space Agency of Ukraine', note: 'National Space Agency of Ukraine (NSAU) until 2010' },
+	SUPARCO: { name: 'Space & Upper Atmosphere Research Commission', note: "Pakistan's national space agency" },
 	TUA: { name: 'Turkish Space Agency' },
 	'US Army': { name: 'United States Army' },
 	USAF: { name: 'United States Air Force' },
