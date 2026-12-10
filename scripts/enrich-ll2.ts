@@ -52,6 +52,7 @@
 import type { Flight, Gender, Meta, Person, Status } from '../src/lib/types';
 import { agencyOf, settleAgencies } from './agency';
 import { DATA, paddedDate, WIKIDATA_CREWS, writeAstronauts, writeStations } from './dataset';
+import { namesOf } from './names';
 import { settleNationalities } from './nationality';
 import { neverReachedSpace, suborbitalAbort } from './spaceflight';
 import { buildStations, type LL2Docking, type LL2Expedition, type LL2Station, type StationReport } from './stations';
@@ -625,15 +626,16 @@ function buildIndex(records: LL2Astro[]) {
 		const t = n.split(' ');
 		if (t.length >= 2 && t[0]) push(byKey, `${t[t.length - 1]}|${t[0][0]}`, r);
 	}
+	const byInitial = (n: string) => {
+		const t = n.split(' ');
+		return t.length >= 2 ? uniq(byKey, `${t[t.length - 1]}|${t[0][0]}`) : undefined;
+	};
+	// Wikipedia article → name → surname+initial, each name rung trying all of the person's names: their own,
+	// then any other the sources know them by (scripts/names.ts).
 	return (p: Person): LL2Astro | undefined => {
 		const w = p.wiki ? normWiki(p.wiki) : null;
-		const n = normName(p.name);
-		const t = n.split(' ');
-		return (
-			(w ? uniq(byWiki, w) : undefined) ??
-			uniq(byName, n) ??
-			(t.length >= 2 ? uniq(byKey, `${t[t.length - 1]}|${t[0][0]}`) : undefined)
-		);
+		const names = namesOf(p).map(normName);
+		return (w ? uniq(byWiki, w) : undefined) ?? names.map((n) => uniq(byName, n)).find(Boolean) ?? names.map(byInitial).find(Boolean);
 	};
 }
 
@@ -687,8 +689,8 @@ async function main() {
 		barsFixed = 0,
 		barsSkipped = 0,
 		detailFetched = 0,
-		detailRemaining = 0,
-		unmatched = 0;
+		detailRemaining = 0;
+	const unmatched: Person[] = []; // people no LL2 record matched, by any of their names
 	const topCorrections: { name: string; from: number; to: number }[] = [];
 	const natChanges: { name: string; from: string; to: string }[] = [];
 	const agencyChanges: { name: string; from: string; to: string }[] = [];
@@ -702,7 +704,7 @@ async function main() {
 	for (const p of people) {
 		const r = findLL2(p);
 		if (!r) {
-			unmatched++;
+			unmatched.push(p);
 			continue;
 		}
 		matchedIds.add(r.id);
@@ -790,6 +792,14 @@ async function main() {
 	const { added, variants, skipped, byAgency } = backfillFromLL2(records, people, matchedIds, usedSlugs);
 	people.push(...added);
 	for (const p of added) personByLL2.set(Number(p.id.slice('ll2-'.length)), p);
+	// Someone added who flew on exactly the launch dates of someone LL2 couldn't match, and shares a name with
+	// them, is most likely that person under another name, such as a new surname: scripts/names.ts pairs them.
+	const launches = (p: Person) => p.flights.map((f) => f.launch).join();
+	const lookalikes = added.flatMap((a) => {
+		const tokens = new Set(nameTokens(a.name));
+		const p = unmatched.find((u) => launches(u) === launches(a) && nameTokens(u.name).some((tok) => tokens.has(tok)));
+		return p ? [`${a.name} (${a.id}) ~ ${p.name} (${p.id})`] : [];
+	});
 
 	// Settle nationalities and agencies against the rebuilt flights (a flight before 26 Dec 1991 is a
 	// Soviet one, a Japanese flight before October 2003 NASDA's).
@@ -825,11 +835,13 @@ async function main() {
 	topCorrections.sort((a, b) => Math.abs(b.to - b.from) - Math.abs(a.to - a.from));
 	natChanges.sort((a, b) => a.name.localeCompare(b.name));
 	console.log('\n──────── LL2 enrichment report ────────');
-	console.log(`matched:           ${before - unmatched}/${before}  (unmatched ${unmatched})`);
+	console.log(`matched:           ${before - unmatched.length}/${before}  (unmatched ${unmatched.length})`);
 	console.log(
 		`backfilled:        +${added.length}  (${before} → ${people.length})  ` +
 			`skipped ${skipped.nonHuman} non-human, ${skipped.variantDup} name-variant dupes, ${skipped.neverSpace} never-reached-space`
 	);
+	if (lookalikes.length)
+		console.log(`   ⚠ added, though they look like someone unmatched — the same person? list LL2's name in scripts/names.ts: ${lookalikes.join(', ')}`);
 	if (added.length) console.log(`   by agency: ${Object.entries(byAgency).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ')}`);
 	console.log(`days corrected:    ${daysFixed}  (${daysBig} by ≥30 days)`);
 	console.log(`flight bars rebuilt:${barsFixed}  (kept Wikidata for ${barsSkipped} with inconsistent LL2 data; detail used: ${detailFetched})`);

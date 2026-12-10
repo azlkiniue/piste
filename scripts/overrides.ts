@@ -185,14 +185,14 @@ export const expeditionOverrides: Record<string, ExpeditionOverride> = {
 			'michael-barratt', 'matthew-dominick', 'jeanette-j-epps', 'alexander-grebenkin', // Crew-8, still aboard
 			'sunita-williams', 'barry-e-wilmore', // up on Starliner's test flight, home with Crew-9
 			'nick-hague', 'aleksandr-gorbunov', // Crew-9, flown with two seats empty to bring them home
-			'anne-mcclain', 'nichole-ayers', 'takuya-onishi', 'kirill-peskov', // Crew-10
+			'anne-mcclain', 'nichole-stilwell', 'takuya-onishi', 'kirill-peskov', // Crew-10
 			'sergey-ryzhikov', 'alexey-zubritsky', 'jonny-kim' // Soyuz MS-27
 		]
 	},
 	'iss/expedition-73': {
 		crew: [
 			'sergey-ryzhikov', 'alexey-zubritsky', 'jonny-kim', 'zena-cardman', 'michael-fincke', 'kimiya-yui', 'oleg-platonov', 'sergey-kud-sverchkov', 'sergei-mikayev', 'christopher-williams',
-			'anne-mcclain', 'nichole-ayers', 'takuya-onishi', 'kirill-peskov' // Crew-10, still aboard
+			'anne-mcclain', 'nichole-stilwell', 'takuya-onishi', 'kirill-peskov' // Crew-10, still aboard
 		]
 	},
 	'iss/expedition-74': {

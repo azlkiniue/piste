@@ -61,6 +61,13 @@ suborbital: Soyuz 18a (1975, ~190 km) and MS-10 (2018, ~93 km), listed in the sa
 source marks them so (LL2 gives the orbit they were bound for). LL2 carries no gender, so backfilled
 people take theirs from bio pronouns where present, else `unknown`.
 
+Someone who has changed their name slips past both checks. Wikidata takes up the new name at once, while LL2
+and Supercluster can keep the one they flew under, with a Wikipedia link and birth date that differ too, so
+LL2's record would be added as a second person. [`scripts/names.ts`](scripts/names.ts) lists such people's
+other names, which both enrichers try after their own: Nichole Stilwell flew Crew-10 as Nichole Ayers. The
+`enrich-ll2` report flags anyone it adds who flew on exactly the launch dates of someone it couldn't match and
+shares a name with them: most likely a name that belongs in that list.
+
 ### Fetching and caching
 
 It fetches the astronaut list with `?mode=detailed` (flights & landings inlined), so a full refresh

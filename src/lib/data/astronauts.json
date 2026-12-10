@@ -491,7 +491,7 @@
     "dob": "1934-08-02",
     "dod": "2019-03-27",
     "wiki": "https://en.wikipedia.org/wiki/Valery_Bykovsky",
-    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/WaleriBykowski.jpg?width=320",
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Valery%20Bykovsky.png?width=320",
     "totalDaysInSpace": 20,
     "firstLaunch": "1963-06-14",
     "lastLanding": "1978-09-03",
@@ -17627,9 +17627,9 @@
     "agencies": [
       "NASA"
     ],
-    "status": "living",
+    "status": "deceased",
     "dob": "1956-09-16",
-    "dod": null,
+    "dod": "2026-12-06",
     "wiki": "https://en.wikipedia.org/wiki/Kevin_R._Kregel",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Kevin%20Kregel.jpg?width=320",
     "totalDaysInSpace": 52,
@@ -33186,7 +33186,7 @@
     "status": "living",
     "dob": "1976-04-30",
     "dod": null,
-    "wiki": null,
+    "wiki": "https://en.wikipedia.org/wiki/Victor_Glover",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jsc2023e0016433%20alt.jpg?width=320",
     "totalDaysInSpace": 176,
     "firstLaunch": "2020-11-16",
@@ -33241,7 +33241,7 @@
     "dod": null,
     "wiki": "https://en.wikipedia.org/wiki/Pyotr_Dubrov",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Pyotr%20Dubrov%20in%202021.jpg?width=320",
-    "totalDaysInSpace": 489,
+    "totalDaysInSpace": 503,
     "firstLaunch": "2021-04-09",
     "lastLanding": null,
     "flights": [
@@ -33312,7 +33312,7 @@
     "dod": null,
     "wiki": "https://en.wikipedia.org/wiki/Tang_Hongbo",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/%E7%A5%9E%E8%88%9F%E5%8D%81%E4%B8%83%E5%8F%B7%20Shenzhou%2017%20%E6%B1%A4%E6%B4%AA%E6%B3%A2%20Tang%20Hongbo%2020231026.jpg?width=320",
-    "totalDaysInSpace": 280,
+    "totalDaysInSpace": 294,
     "firstLaunch": "2021-06-17",
     "lastLanding": null,
     "flights": [
@@ -33900,7 +33900,7 @@
       "Blue Origin"
     ],
     "status": "living",
-    "dob": "1977",
+    "dob": "1977-06-01",
     "dod": null,
     "wiki": "https://en.wikipedia.org/wiki/Chris_Boshuizen",
     "image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/255bauto255d__image_thumbnail_20240305185557.jpeg",
@@ -34383,7 +34383,7 @@
       "Blue Origin"
     ],
     "status": "living",
-    "dob": "1961",
+    "dob": "1961-09-18",
     "dod": null,
     "wiki": "https://en.wikipedia.org/wiki/Lane_Bess",
     "image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/255bauto255d__image_thumbnail_20240305190718.jpeg",
@@ -34915,7 +34915,7 @@
     "dod": null,
     "wiki": "https://en.wikipedia.org/wiki/Jessica_Watkins",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jessica%20Watkins%20official%20portrait.jpg?width=320",
-    "totalDaysInSpace": 225,
+    "totalDaysInSpace": 239,
     "firstLaunch": "2022-04-27",
     "lastLanding": null,
     "flights": [
@@ -35551,7 +35551,7 @@
     "dod": null,
     "wiki": "https://en.wikipedia.org/wiki/Anna_Kikina",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anna%20Kikina%20Official%20Portrait.jpg?width=320",
-    "totalDaysInSpace": 291,
+    "totalDaysInSpace": 305,
     "firstLaunch": "2022-10-05",
     "lastLanding": null,
     "flights": [
@@ -36236,7 +36236,7 @@
     "dod": null,
     "wiki": "https://en.wikipedia.org/wiki/Zhu_Yangzhu",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Zhu%20Yangzhu%20%2820260523%29.jpg?width=320",
-    "totalDaysInSpace": 338,
+    "totalDaysInSpace": 352,
     "firstLaunch": "2023-05-30",
     "lastLanding": null,
     "flights": [
@@ -38773,8 +38773,8 @@
   {
     "id": "Q109952150",
     "qid": "Q109952150",
-    "name": "Nichole Ayers",
-    "slug": "nichole-ayers",
+    "name": "Nichole Stilwell",
+    "slug": "nichole-stilwell",
     "nationalities": [
       "United States"
     ],
@@ -40934,28 +40934,28 @@
     "agencies": [
       "CMSA"
     ],
-    "status": "in-space",
+    "status": "living",
     "dob": "1982-11",
     "dod": null,
     "wiki": "https://en.wikipedia.org/wiki/Lai_Ka-ying",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Lai%20Ka-ying%20%2820260523%29.jpg?width=320",
-    "totalDaysInSpace": 185,
+    "totalDaysInSpace": 189,
     "firstLaunch": "2026-05-24",
-    "lastLanding": null,
+    "lastLanding": "2026-11-29",
     "flights": [
       {
         "mission": "Shenzhou 23",
         "launch": "2026-05-24",
-        "landing": null,
-        "ongoing": true,
+        "landing": "2026-11-29",
+        "ongoing": false,
         "orbital": true,
         "approx": false,
         "stays": [
           {
             "station": "tiangong",
             "arrive": "2026-05-24",
-            "depart": null,
-            "ongoing": true,
+            "depart": "2026-11-29",
+            "ongoing": false,
             "expeditions": [
               "shenzhou-23"
             ],
@@ -40978,28 +40978,28 @@
     "agencies": [
       "CMSA"
     ],
-    "status": "in-space",
+    "status": "living",
     "dob": "1986-06",
     "dod": null,
     "wiki": "https://en.wikipedia.org/wiki/Zhang_Zhiyuan_(astronaut)",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Zhang%20Zhiyuan%20%2820260523%29.jpg?width=320",
-    "totalDaysInSpace": 185,
+    "totalDaysInSpace": 189,
     "firstLaunch": "2026-05-24",
-    "lastLanding": null,
+    "lastLanding": "2026-11-29",
     "flights": [
       {
         "mission": "Shenzhou 23",
         "launch": "2026-05-24",
-        "landing": null,
-        "ongoing": true,
+        "landing": "2026-11-29",
+        "ongoing": false,
         "orbital": true,
         "approx": false,
         "stays": [
           {
             "station": "tiangong",
             "arrive": "2026-05-24",
-            "depart": null,
-            "ongoing": true,
+            "depart": "2026-11-29",
+            "ongoing": false,
             "expeditions": [
               "shenzhou-23"
             ],
@@ -41027,7 +41027,7 @@
     "dod": null,
     "wiki": "https://en.wikipedia.org/wiki/Anil_Menon",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Anil%20Menon%20portrait.jpg?width=320",
-    "totalDaysInSpace": 134,
+    "totalDaysInSpace": 148,
     "firstLaunch": "2026-07-14",
     "lastLanding": null,
     "flights": [
@@ -41072,7 +41072,7 @@
     "dod": null,
     "wiki": "https://en.wikipedia.org/wiki/Joshua_Kutryk",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Josh%20Kutryk%20official%20portrait.jpg?width=320",
-    "totalDaysInSpace": 55,
+    "totalDaysInSpace": 68,
     "firstLaunch": "2026-10-01",
     "lastLanding": null,
     "flights": [
@@ -41116,7 +41116,7 @@
     "dod": null,
     "wiki": "https://en.wikipedia.org/wiki/Luke_Delaney_(astronaut)",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Luke%20Delaney.jpg?width=320",
-    "totalDaysInSpace": 55,
+    "totalDaysInSpace": 68,
     "firstLaunch": "2026-10-01",
     "lastLanding": null,
     "flights": [
@@ -41160,7 +41160,7 @@
     "dod": null,
     "wiki": "https://en.wikipedia.org/wiki/Sergey_Teteryatnikov",
     "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sergey%20Teteryatnikov%20%28cropped%29.jpg?width=320",
-    "totalDaysInSpace": 55,
+    "totalDaysInSpace": 68,
     "firstLaunch": "2026-10-01",
     "lastLanding": null,
     "flights": [
@@ -41199,28 +41199,28 @@
     "agencies": [
       "SUPARCO"
     ],
-    "status": "in-space",
-    "dob": "1986",
+    "status": "living",
+    "dob": "1986-08",
     "dod": null,
     "wiki": "https://en.wikipedia.org/wiki/Muhammad_Zeeshan_Ali",
-    "image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/muhammad_zeesha_image_thumbnail_20261124223937.jpeg",
-    "totalDaysInSpace": 0,
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Muhammad%20Zeeshan%20Ali%2020261124.jpg?width=320",
+    "totalDaysInSpace": 4,
     "firstLaunch": "2026-11-25",
-    "lastLanding": null,
+    "lastLanding": "2026-11-29",
     "flights": [
       {
         "mission": "Shenzhou 24",
         "launch": "2026-11-25",
-        "landing": null,
-        "ongoing": true,
+        "landing": "2026-11-29",
+        "ongoing": false,
         "orbital": true,
         "approx": false,
         "stays": [
           {
             "station": "tiangong",
             "arrive": "2026-11-25",
-            "depart": null,
-            "ongoing": true,
+            "depart": "2026-11-29",
+            "ongoing": false,
             "expeditions": [
               "shenzhou-24"
             ],
@@ -41247,8 +41247,8 @@
     "dob": "1987-10",
     "dod": null,
     "wiki": "https://en.wikipedia.org/wiki/Wu_Yi_(taikonaut)",
-    "image": "https://thespacedevs-prod.nyc3.digitaloceanspaces.com/media/images/wu_yi_official__image_thumbnail_20261124223451.jpeg",
-    "totalDaysInSpace": 0,
+    "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wu%20Yi%20%28taikonaut%29%20videoframe%2094635-cropped.png?width=320",
+    "totalDaysInSpace": 14,
     "firstLaunch": "2026-11-25",
     "lastLanding": null,
     "flights": [

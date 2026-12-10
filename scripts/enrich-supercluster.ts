@@ -43,6 +43,7 @@ import { COUNTRY_CODE } from '../src/lib/countries';
 import type { Flight, Gender, Meta, Person } from '../src/lib/types';
 import { agencyOf, attributeAgencies, isResearched, settleAgencies, unmatchedResearched as unmatchedAgencies } from './agency';
 import { DATA, paddedDate, writeAstronauts } from './dataset';
+import { namesOf } from './names';
 import { settleNationalities, unmatchedResearched } from './nationality';
 
 const UA = 'PisteDataPipeline/1.0 (https://github.com/piste; static people-in-space timeline)';
@@ -193,7 +194,8 @@ const initialKey = (n: string) => {
 /** Find the Supercluster record for one of our people: exact name → birthdate+surname → birthdate
  *  (unique, matching first initial) → birthdate+any shared name token → surname+first-initial (unique).
  *  The birthdate rungs catch spellings the name index misses (Gidzenko/Guidzenko, Muhammed Faris/
- *  Muhammed Faris Al-Aqidi); an exact birth date keeps the looser ones tight. */
+ *  Muhammed Faris Al-Aqidi); an exact birth date keeps the looser ones tight. Each rung tries all of the
+ *  person's names: their own, then any other the sources know them by (scripts/names.ts). */
 function buildFinder(records: ScAstro[]) {
 	const byName: Index = new Map();
 	const byDob: Index = new Map();
@@ -206,20 +208,21 @@ function buildFinder(records: ScAstro[]) {
 		if (k) push(byKey, k, r);
 	}
 	return (p: Person): ScAstro | undefined => {
-		const n = normName(p.name);
-		const exact = uniq(byName, n);
+		const names = namesOf(p).map(normName);
+		const exact = names.map((n) => uniq(byName, n)).find(Boolean);
 		if (exact) return exact;
 		if (p.dob) {
 			const cand = byDob.get(paddedDate(p.dob)) ?? []; // Supercluster's form of a month- or year-only date
-			const bySur = cand.filter((r) => surname(normName(r.name)) === surname(n));
+			const surnames = new Set(names.map(surname));
+			const bySur = cand.filter((r) => surnames.has(surname(normName(r.name))));
 			if (bySur.length === 1) return bySur[0];
-			if (cand.length === 1 && initialKey(normName(cand[0].name)) === initialKey(n)) return cand[0];
-			const tokens = new Set(n.split(' ').filter((t) => t.length >= 3));
+			const keys = new Set(names.map(initialKey));
+			if (cand.length === 1 && keys.has(initialKey(normName(cand[0].name)))) return cand[0];
+			const tokens = new Set(names.flatMap((n) => n.split(' ')).filter((t) => t.length >= 3));
 			const byToken = cand.filter((r) => normName(r.name).split(' ').some((t) => tokens.has(t)));
 			if (byToken.length === 1) return byToken[0];
 		}
-		const k = initialKey(n);
-		return k ? uniq(byKey, k) : undefined;
+		return names.map(initialKey).map((k) => (k ? uniq(byKey, k) : undefined)).find(Boolean);
 	};
 }
 

@@ -69,6 +69,13 @@ describe('known history', () => {
 		expect(person('frederick-w-sturckow').flights).toHaveLength(10);
 	});
 
+	// Wikidata has her new name, LL2 and Supercluster still the one she flew under: scripts/names.ts pairs them.
+	test('Crew-10 flew four, Nichole Stilwell once among them, though she flew it as Nichole Ayers', () => {
+		const crew = all.filter((p) => p.flights.some((f) => f.launch === '2025-03-14' && f.mission.includes('Crew-10')));
+		expect(crew.map((p) => p.slug).sort()).toEqual(['anne-mcclain', 'kirill-peskov', 'nichole-stilwell', 'takuya-onishi']);
+		expect(person('nichole-stilwell').spacewalks).toBe(1); // LL2's count, so LL2's record is hers
+	});
+
 	// Whole days in space, as LL2 counts them: Fullerton's 15 days 22 hours is 15. Checked against Spacefacts.
 	test('the days in space of everyone on those flights', () => {
 		const slugs = ['eugene-cernan', 'jack-r-lousma', 'c-gordon-fullerton', 'story-musgrave', 'frederick-d-gregory', 'james-s-voss', 'mario-runco-jr', 'terence-t-henricks', 'thomas-j-hennen', 'jared-isaacman', 'sian-proctor', 'hayley-arceneaux', 'christopher-sembroski'];
