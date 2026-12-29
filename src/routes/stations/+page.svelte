@@ -1,5 +1,8 @@
 <script lang="ts">
+	import { browser } from '$app/environment';
+	import { goto } from '$app/navigation';
 	import { base } from '$app/paths';
+	import { page } from '$app/state';
 	import StationLanes from '$lib/components/StationLanes.svelte';
 	import Legend from '$lib/components/Legend.svelte';
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
@@ -17,6 +20,16 @@
 	// Everyone in an Expedition, once — the Legend counts them.
 	const crewPeople = [...new Set([...crew.values()].flat().map((r) => r.person))];
 	const aboardNow = [...byStation.values()].flat().filter((r) => r.stay.ongoing).length;
+
+	// The Stations opened out live in the URL (?expand=mir,iss), so they survive Back, a reload and sharing. Read only
+	// in the browser: the page is prerendered, and a prerendered page has no query string. A real navigation rather than
+	// replaceState, which page.url — and so Back — wouldn't follow.
+	const asked = $derived((browser && page.url.searchParams.get('expand')?.split(',')) || []);
+	const open = $derived(new Set(asked.filter((slug) => stations.some((life) => life.slug === slug))));
+	function setOpen(next: Set<string>) {
+		const slugs = stations.map((life) => life.slug).filter((slug) => next.has(slug));
+		goto(`${base}/stations${slugs.length ? `?expand=${slugs.join(',')}` : ''}`, { replaceState: true, noScroll: true, keepFocus: true });
+	}
 
 	let highlight = $state<string | null>(null);
 	$effect(() => {
@@ -68,6 +81,8 @@
 				{crew}
 				colorBy={colorChoice.by}
 				{highlight}
+				{open}
+				onopen={setOpen}
 				stationHref={(slug) => `${base}/stations/${slug}`}
 				expeditionHref={(exp) => `${base}/stations/${exp.station}?expedition=${exp.slug}`}
 			/>

@@ -1,6 +1,7 @@
-// Lookups the station pages share: the Stays aboard each Station, and each Expedition's crew. Stays live on
-// people's Flights (docs/adr/0002), so both are built by scanning the people dataset once.
-import type { Flight, Person, Stay } from './types';
+// What the station pages work out from the datasets: the Stays aboard each Station and each Expedition's crew
+// (Stays live on people's Flights, docs/adr/0002, so both scan the people dataset once), the order of a Station's
+// people, and where its Expeditions overlap.
+import type { Expedition, Flight, Person, Stay } from './types';
 
 export interface StayRow {
 	person: Person;
@@ -81,6 +82,29 @@ export function crewByExpedition(byStation: Map<string, StayRow[]>): Map<string,
 				if (!crew.some((r) => r.person === row.person)) crew.push(row);
 				out.set(key, crew);
 			}
+	return out;
+}
+
+/** Two Expeditions of one Station whose dates overlap, and the dates they share. */
+export interface Overlap {
+	earlier: Expedition;
+	later: Expedition;
+	start: string;
+	/** Null while both are still under way. */
+	end: string | null;
+}
+
+/** Every Overlap among the Expeditions given, which come in order of start within each Station. A same-day
+ *  handover isn't one. */
+export function overlaps(expeditions: Expedition[]): Overlap[] {
+	const out: Overlap[] = [];
+	expeditions.forEach((later, i) => {
+		for (const earlier of expeditions.slice(0, i)) {
+			if (earlier.station !== later.station) continue;
+			const end = [earlier.end, later.end].filter((e) => e !== null).sort()[0] ?? null; // whichever ends first
+			if (end === null || later.start < end) out.push({ earlier, later, start: later.start, end });
+		}
+	});
 	return out;
 }
 

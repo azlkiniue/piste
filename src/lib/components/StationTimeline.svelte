@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import type { Expedition, Person, StationLife } from '$lib/types';
-	import { makeScale, fineTicks, formatDate, formatDuration, DAY, YEAR } from '$lib/time-scale';
+	import { makeScale, ticksInView, fitSpan, formatDate, formatDuration, DAY, MAX_PX_PER_YEAR, YEAR } from '$lib/time-scale';
 	import { colorFor, valueOf, type ColorBy } from '$lib/colors';
 	import { STATIONS } from '$lib/stations';
 	import { endMs, isVisitor, type PersonRow, type StayRow } from '$lib/station-index';
@@ -27,7 +27,6 @@
 	const AXIS_H = 30;
 	const BAND_H = 22;
 	const HEADER_H = AXIS_H + BAND_H;
-	const MAX_PX_PER_DAY = 40;
 
 	let viewportW = $state(0); // until measured: nothing is placed before then
 	let scrollLeft = $state(0);
@@ -38,28 +37,23 @@
 	const lifeMax = $derived(life.deorbited ? Date.parse(life.deorbited) : Date.now() + 60 * DAY);
 	const lifeYears = $derived((lifeMax - lifeMin) / YEAR);
 	const avail = $derived(Math.max(200, viewportW - LABEL_W - 14));
-	const padOf = (a: number, b: number) => Math.max(2 * DAY, 0.04 * (b - a));
-	const fitFor = (a: number, b: number) => avail / ((b - a + 2 * padOf(a, b)) / YEAR);
 	const fitLife = $derived(avail / lifeYears);
-	const fitOccupied = $derived(Math.max(fitLife, fitFor(occupied[0], occupied[1])));
-	const maxZoom = $derived(Math.max(fitOccupied, MAX_PX_PER_DAY * 365.25));
+	const fitOccupied = $derived(Math.max(fitLife, fitSpan(occupied[0], occupied[1], avail).pxPerYear));
+	const maxZoom = $derived(Math.max(fitOccupied, MAX_PX_PER_YEAR));
 	const pxPerYear = $derived(zoom || fitOccupied);
 	const plotW = $derived(Math.max(avail, lifeYears * pxPerYear));
 	const scale = $derived(makeScale(lifeMin, lifeMax, plotW));
-	// Ticks only for what's in view (and a screen either side): zoomed in on the ISS, its whole life would be ten thousand days.
-	const ticks = $derived(
-		fineTicks(Math.max(lifeMin, scale.invertX(scrollLeft - avail)), Math.min(lifeMax, scale.invertX(scrollLeft + 2 * avail)), pxPerYear)
-	);
+	const ticks = $derived(ticksInView(scale, scrollLeft, avail, pxPerYear));
 	// A deorbited Station has no "now": its line would sit decades past the end of the plot.
 	const nowX = $derived(life.deorbited ? null : scale.x(Date.now()));
 	const bodyH = $derived(rows.length * ROW_H);
 
 	let scrollEl = $state<HTMLDivElement>();
 	/** Zoom to show [a, b] with a little room either side (zoom 0: the occupied fit, which follows the width). */
-	async function show(a: number, b: number, pxYear = Math.min(maxZoom, Math.max(fitLife, fitFor(a, b)))) {
+	async function show(a: number, b: number, pxYear = Math.min(maxZoom, Math.max(fitLife, fitSpan(a, b, avail).pxPerYear))) {
 		zoom = pxYear;
 		await tick(); // the plot at its new width, then scroll
-		if (scrollEl) scrollEl.scrollLeft = scale.x(a - padOf(a, b));
+		if (scrollEl) scrollEl.scrollLeft = scale.x(fitSpan(a, b, avail).from);
 	}
 	// zoom around the horizontal centre of the viewport
 	async function setZoom(next: number) {

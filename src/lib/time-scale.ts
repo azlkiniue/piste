@@ -22,6 +22,15 @@ export function makeScale(minMs: number, maxMs: number, width: number): Scale {
 	};
 }
 
+/** The closest zoom the station pages allow, in px per year: 40 px a day. */
+export const MAX_PX_PER_YEAR = 40 * 365.25;
+
+/** How to show [a, b] in `width` px with a little room either side: the zoom (px per year), and the date at the left edge. */
+export function fitSpan(a: number, b: number, width: number): { pxPerYear: number; from: number } {
+	const pad = Math.max(2 * DAY, 0.04 * (b - a));
+	return { pxPerYear: width / ((b - a + 2 * pad) / YEAR), from: a - pad };
+}
+
 export interface Tick {
 	ms: number;
 	label: string;
@@ -69,6 +78,12 @@ export function fineTicks(minMs: number, maxMs: number, pxPerYear: number): Tick
 	return ticks;
 }
 
+/** fineTicks for what's in view and a screen either side: zoomed right in, a timeline's whole span can be tens of
+ *  thousands of days. */
+export function ticksInView(scale: Scale, scrollLeft: number, width: number, pxPerYear: number): Tick[] {
+	return fineTicks(Math.max(scale.minMs, scale.invertX(scrollLeft - width)), Math.min(scale.maxMs, scale.invertX(scrollLeft + 2 * width)), pxPerYear);
+}
+
 /** "12 Apr 1961" — or "Oct 1975" / "1988" for a date known only to the month or year ("1975-10", "1988"). */
 export function formatDate(iso: string | null): string {
 	if (!iso) return '—';
@@ -78,10 +93,21 @@ export function formatDate(iso: string | null): string {
 	return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
+/** "3 Oct – 4 Nov 1994", with the first year too when it differs, or "25 Nov 2026 – now". */
+export function formatDateRange(start: string, end: string | null): string {
+	if (!end) return `${formatDate(start)} – now`;
+	const from = formatDate(start);
+	return `${start.slice(0, 4) === end.slice(0, 4) ? from.slice(0, -5) : from} – ${formatDate(end)}`;
+}
+
+/** Whole days between two ISO dates (or to now if the second is null). */
+export function daysBetween(start: string, end: string | null): number {
+	return Math.max(0, Math.floor(((end ? Date.parse(end) : Date.now()) - Date.parse(start)) / DAY));
+}
+
 /** Human duration between two ISO dates (or to now if landing is null). */
 export function formatDuration(launch: string, landing: string | null): string {
-	const end = landing ? Date.parse(landing) : Date.now();
-	const days = Math.max(0, Math.round((end - Date.parse(launch)) / DAY));
+	const days = daysBetween(launch, landing);
 	if (days === 0) return '<1 day';
 	if (days < 60) return `${days} day${days === 1 ? '' : 's'}`;
 	const months = Math.floor(days / 30.44);

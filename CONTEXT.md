@@ -30,6 +30,10 @@ _Avoid_: visit, residency, increment
 A Station's long-duration resident crew for one continuous stretch, under whatever name that Station gave it: Expedition 72 (ISS), EO-27 (Mir), Skylab 4, Shenzhou-19 (Tiangong). Its dates are crew handovers, not any one Person's Stay. A Visitor crew is never an Expedition, even when a source calls it one.
 _Avoid_: increment, principal expedition, EO, visiting expedition, EP
 
+**Overlap**:
+The dates two Expeditions of the same Station share, from the later start to the earlier end. A same-day handover isn't one, so Expeditions 50 and 51 have none, though Pesquet's Stay covers both.
+_Avoid_: crew overlap, handover period
+
 **Expedition crew**:
 The Stays that belong to an Expedition. A Stay can belong to two (Pesquet's covered Expeditions 50 and 51), and whether it belongs is decided by membership, not by the craft it arrived in.
 _Avoid_: resident crew, long-duration crew
