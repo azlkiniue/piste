@@ -2,7 +2,7 @@
 	import { untrack } from 'svelte';
 	import { browser } from '$app/environment';
 	import { base } from '$app/paths';
-	import { goto, replaceState } from '$app/navigation';
+	import { goto, onNavigate, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
 	import StationTimeline from '$lib/components/StationTimeline.svelte';
 	import Filters from '$lib/components/Filters.svelte';
@@ -16,7 +16,7 @@
 	import { COLOR_BY_OPTIONS, type ColorBy } from '$lib/colors';
 	import { colorChoice, personColor, setColorChoice } from '$lib/color-choice.svelte';
 	import { Filters as FilterState, matches } from '$lib/filters.svelte';
-	import { endMs, isVisitor, staysByStation, type StayRow } from '$lib/station-index';
+	import { endMs, isVisitor, personRows, ROW_SORT_OPTIONS, staysByStation, type RowSortKey, type StayRow } from '$lib/station-index';
 
 	let { data } = $props();
 
@@ -34,15 +34,15 @@
 		Math.max(...all.map((r) => endMs(r.stay.depart)))
 	]);
 
-	// One row per person, in order of first arrival here, with all their Stays aboard.
-	const rows = $derived.by(() => {
-		const m = new Map<string, { person: Person; stays: StayRow[] }>();
-		for (const r of all) {
-			const row = m.get(r.person.slug) ?? { person: r.person, stays: [] };
-			row.stays.push(r);
-			m.set(r.person.slug, row);
-		}
-		return [...m.values()];
+	// The sort outlasts a change of Station and the filters' Reset. An Expedition link sets it back to first arrival,
+	// which keeps that Expedition's crew together; onNavigate, so the rows are in order before the view scrolls to them.
+	// Then it asks for the scroll: following a link to the Expedition already in focus changes nothing the view would see.
+	let sort = $state<RowSortKey>('firstArrival');
+	let timeline = $state<StationTimeline>();
+	onNavigate(({ to }) => {
+		if (!to?.url.searchParams.has('expedition')) return;
+		sort = 'firstArrival';
+		return () => timeline?.reveal();
 	});
 
 	// Filters are this page's own, cleared when the Station changes. The Stay filter keeps a person's
@@ -53,7 +53,7 @@
 		untrack(() => filters.reset());
 	});
 	const keep = (r: StayRow) => filters.stayType === 'all' || (filters.stayType === 'visitor') === isVisitor(r.stay);
-	const withStays = $derived(rows.map((row) => ({ person: row.person, stays: row.stays.filter(keep) })).filter((row) => row.stays.length));
+	const withStays = $derived(personRows(all.filter(keep), sort));
 	const stayPeople = $derived(withStays.map((row) => row.person));
 	const visible = $derived(withStays.filter((row) => matches(row.person, filters)));
 	const colorBy = $derived(personColor(colorChoice.by));
@@ -93,7 +93,7 @@
 				<span class="font-normal text-zinc-400">· {station.name ?? station.short}</span>
 			</h1>
 			<p class="text-[11px] text-zinc-500 dark:text-zinc-400" title={station.note}>
-				{years} · {rows.length.toLocaleString()} people · {stationExpeditions.length}
+				{years} · {personRows(all).length.toLocaleString()} people · {stationExpeditions.length}
 				{stationExpeditions.length === 1 ? 'Expedition' : 'Expeditions'}{#if aboardNow}{' · '}<span class="text-emerald-600 dark:text-emerald-400">{aboardNow} aboard now</span>{/if}
 			</p>
 		</div>
@@ -115,6 +115,16 @@
 			bind:value={filters.search}
 			class="w-36 rounded-md border border-zinc-300 bg-transparent px-2.5 py-1 text-sm placeholder:text-zinc-400 focus:border-zinc-400 focus:outline-none dark:border-zinc-700 dark:focus:border-zinc-500"
 		/>
+
+		<label class="flex items-center gap-1.5 text-xs text-zinc-500">
+			Sort
+			<select
+				bind:value={sort}
+				class="rounded-md border border-zinc-300 bg-transparent px-2 py-1 text-zinc-700 focus:outline-none dark:border-zinc-700 dark:text-zinc-200"
+			>
+				{#each ROW_SORT_OPTIONS as opt (opt.id)}<option value={opt.id}>{opt.label}</option>{/each}
+			</select>
+		</label>
 
 		<label class="flex items-center gap-1.5 text-xs text-zinc-500">
 			Colour
@@ -171,6 +181,7 @@
 			<div class="min-h-0 flex-1">
 				{#key slug}
 					<StationTimeline
+						bind:this={timeline}
 						{life}
 						expeditions={stationExpeditions}
 						rows={visible}

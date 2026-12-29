@@ -28,6 +28,47 @@ export function staysByStation(people: Person[]): Map<string, StayRow[]> {
 	return out;
 }
 
+/** A Person's row in the station view: them, and the Stays to draw. */
+export interface PersonRow {
+	person: Person;
+	stays: StayRow[];
+}
+
+export type RowSortKey = 'firstArrival' | 'lastArrival' | 'name' | 'timeAboard' | 'stays';
+
+export const ROW_SORT_OPTIONS: { id: RowSortKey; label: string }[] = [
+	{ id: 'firstArrival', label: 'First arrival' },
+	{ id: 'lastArrival', label: 'Last arrival' },
+	{ id: 'name', label: 'Name' },
+	{ id: 'timeAboard', label: 'Time aboard' },
+	{ id: 'stays', label: 'Number of Stays' }
+];
+
+const byName = (a: PersonRow, b: PersonRow) => a.person.name.localeCompare(b.person.name);
+const lastArrival = (row: PersonRow) => row.stays.at(-1)!.stay.arrive;
+const timeAboard = (row: PersonRow) => row.stays.reduce((ms, { stay }) => ms + endMs(stay.depart) - Date.parse(stay.arrive), 0);
+
+// The sort is stable, so rows that tie keep the order they come in: first arrival, then name.
+const ROW_SORTERS: Record<RowSortKey, (a: PersonRow, b: PersonRow) => number> = {
+	firstArrival: () => 0,
+	lastArrival: (a, b) => lastArrival(a).localeCompare(lastArrival(b)) || byName(a, b),
+	name: byName,
+	timeAboard: (a, b) => timeAboard(b) - timeAboard(a),
+	stays: (a, b) => b.stays.length - a.stays.length
+};
+
+/** One row per Person of the Stays given (in arrival order, as staysByStation gives them). Only those Stays
+ *  count towards the order, so it always matches the bars. */
+export function personRows(stays: StayRow[], sort: RowSortKey = 'firstArrival'): PersonRow[] {
+	const rows = new Map<string, PersonRow>();
+	for (const r of stays) {
+		const row = rows.get(r.person.slug) ?? { person: r.person, stays: [] };
+		row.stays.push(r);
+		rows.set(r.person.slug, row);
+	}
+	return [...rows.values()].sort(ROW_SORTERS[sort]);
+}
+
 /** Each Expedition's crew, keyed by expeditionKey: a row per person, in arrival order — once, though two of
  *  their Stays may name it (both of Kizim's Mir Stays on Soyuz T-15 are EO-1's). */
 export function crewByExpedition(byStation: Map<string, StayRow[]>): Map<string, StayRow[]> {

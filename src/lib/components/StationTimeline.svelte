@@ -4,14 +4,14 @@
 	import { makeScale, fineTicks, formatDate, formatDuration, DAY, YEAR } from '$lib/time-scale';
 	import { colorFor, valueOf, type ColorBy } from '$lib/colors';
 	import { STATIONS } from '$lib/stations';
-	import { endMs, isVisitor, type StayRow } from '$lib/station-index';
+	import { endMs, isVisitor, type PersonRow, type StayRow } from '$lib/station-index';
 	import Flags from './Flags.svelte';
 
 	interface Props {
 		life: StationLife;
 		expeditions: Expedition[];
 		/** One row per Person, with the Stays to draw. */
-		rows: { person: Person; stays: StayRow[] }[];
+		rows: PersonRow[];
 		/** The Station's occupied period [first arrival, last departure] — what it opens fitted to, whatever is filtered. */
 		occupied: [number, number];
 		colorBy: ColorBy;
@@ -77,15 +77,18 @@
 		const key = focused?.slug ?? '';
 		if (placedFor === key) return;
 		placedFor = key;
-		if (focused) {
-			// …and down to its crew. Rows go by first arrival, so veterans' rows sit far above (Whitson's, from
-			// 2002, for Expedition 50) while its newcomers cluster by date: anchor on the newest, low in the view.
-			const last = rows.findLastIndex((row) => row.stays.some((r) => r.stay.expeditions.includes(focused.slug)));
-			show(Date.parse(focused.start), endMs(focused.end)).then(() => {
-				if (scrollEl && last >= 0) scrollEl.scrollTop = Math.max(0, HEADER_H + last * ROW_H - scrollEl.clientHeight * 0.7);
-			});
-		} else show(occupied[0], occupied[1], 0);
+		if (focused) reveal();
+		else show(occupied[0], occupied[1], 0);
 	});
+	/** Zoom to the focused Expedition, and down to its crew. */
+	export async function reveal() {
+		if (!focused) return;
+		// An Expedition link puts rows in order of first arrival, so veterans' rows sit far above (Whitson's, from
+		// 2002, for Expedition 50) while its newcomers cluster by date: anchor on the newest, low in the view.
+		const last = rows.findLastIndex((row) => row.stays.some((r) => r.stay.expeditions.includes(focused.slug)));
+		await show(Date.parse(focused.start), endMs(focused.end));
+		if (scrollEl && last >= 0) scrollEl.scrollTop = Math.max(0, HEADER_H + last * ROW_H - scrollEl.clientHeight * 0.7);
+	}
 
 	const span = (a: number, b: number, min: number) => {
 		const x = scale.x(a);
