@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import type { Expedition, Person, StationLife } from '$lib/types';
-	import { makeScale, ticksInView, fitSpan, formatDate, formatDuration, DAY, MAX_PX_PER_YEAR, YEAR } from '$lib/time-scale';
-	import { colorFor, valueOf, type ColorBy } from '$lib/colors';
-	import { STATIONS } from '$lib/stations';
-	import { endMs, isVisitor, type PersonRow, type StayRow } from '$lib/station-index';
+	import type { Expedition, Person, StationLife } from '#lib/types.ts';
+	import { makeScale, ticksInView, fitSpan, formatDate, formatDuration, DAY, MAX_PX_PER_YEAR, YEAR } from '#lib/time-scale.ts';
+	import { colorFor, valueOf, type ColorBy } from '#lib/colors.ts';
+	import { STATIONS } from '#lib/stations.ts';
+	import { endMs, isVisitor, type PersonRow, type StayRow } from '#lib/station-index.ts';
 	import Flags from './Flags.svelte';
 
 	interface Props {
@@ -136,7 +136,7 @@
 				<!-- Expedition stripes, gridlines, now line -->
 				<div class="pointer-events-none absolute top-0" style="left:{LABEL_W}px; width:{plotW}px; height:100%">
 					{#each expeditions as exp, i (exp.slug)}
-						{@const g = span(Date.parse(exp.start), endMs(exp.end), 1)}
+						{const g = $derived(span(Date.parse(exp.start), endMs(exp.end), 1))}
 						<div
 							class="absolute top-0 h-full {exp.slug === focus
 								? 'bg-sky-500/10'
@@ -185,7 +185,7 @@
 							</div>
 						{/if}
 						{#each expeditions as exp, i (exp.slug)}
-							{@const g = span(Date.parse(exp.start), endMs(exp.end), 2)}
+							{const g = $derived(span(Date.parse(exp.start), endMs(exp.end), 2))}
 							<div
 								class="absolute flex items-center overflow-hidden whitespace-nowrap border-l px-1 text-[11px] {exp.slug === focus
 									? 'border-sky-500 bg-sky-500/15 font-semibold text-sky-700 dark:text-sky-300'
@@ -203,9 +203,9 @@
 
 				<!-- rows -->
 				{#each rows as row (row.person.slug)}
-					{@const p = row.person}
-					{@const color = colorFor(colorBy, valueOf(p, colorBy))}
-					{@const selected = p.slug === selectedSlug}
+					{const p = $derived(row.person)}
+					{const color = $derived(colorFor(colorBy, valueOf(p, colorBy)))}
+					{const selected = $derived(p.slug === selectedSlug)}
 					<div
 						class="group flex cursor-pointer {selected ? 'bg-zinc-200/70 dark:bg-zinc-800/70' : 'hover:bg-zinc-100 dark:hover:bg-zinc-900'}"
 						style="height:{ROW_H}px"
@@ -228,8 +228,8 @@
 						</div>
 						<div class="relative flex-1 border-b border-zinc-100/70 dark:border-zinc-900/70">
 							{#each row.stays as r, i (i)}
-								{@const g = span(Date.parse(r.stay.arrive), endMs(r.stay.depart), 3)}
-								{@const visitor = isVisitor(r.stay)}
+								{const g = $derived(span(Date.parse(r.stay.arrive), endMs(r.stay.depart), 3))}
+								{const visitor = $derived(isVisitor(r.stay))}
 								<div
 									class="absolute top-1/2 -translate-y-1/2 rounded-[2px] {r.stay.ongoing ? 'piste-pulse' : ''}"
 									style="left:{g.x}px; width:{g.w}px; height:{visitor ? 5 : 13}px; background:{color}; {r.stay.approx
@@ -250,7 +250,7 @@
 </div>
 
 {#if hover}
-	{@const s = hover.r.stay}
+	{const s = $derived(hover.r.stay)}
 	<div
 		class="pointer-events-none fixed z-50 max-w-xs rounded-lg border border-zinc-200 bg-white/95 px-3 py-2 text-xs shadow-xl backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/95"
 		style="left:{Math.min(hover.cx + 14, viewportW - 240)}px; top:{hover.cy + 14}px"

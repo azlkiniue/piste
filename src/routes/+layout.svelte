@@ -1,9 +1,9 @@
 <script lang="ts">
 	import '../app.css';
 	import { onMount } from 'svelte';
-	import favicon from '$lib/assets/favicon.svg';
-	import { initTheme } from '$lib/theme.svelte';
-	import { initColorChoice } from '$lib/color-choice.svelte';
+	import favicon from '#lib/assets/favicon.svg';
+	import { initTheme } from '#lib/theme.svelte.ts';
+	import { initColorChoice } from '#lib/color-choice.svelte.ts';
 
 	let { children } = $props();
 

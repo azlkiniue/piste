@@ -1,22 +1,22 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { browser } from '$app/environment';
-	import { base } from '$app/paths';
-	import { goto, onNavigate, replaceState } from '$app/navigation';
+	import { browser } from '$app/env';
+	import { resolve } from '$app/paths';
+	import { goto, onNavigate } from '$app/navigation';
 	import { page } from '$app/state';
-	import StationTimeline from '$lib/components/StationTimeline.svelte';
-	import Filters from '$lib/components/Filters.svelte';
-	import Legend from '$lib/components/Legend.svelte';
-	import DetailPanel from '$lib/components/DetailPanel.svelte';
-	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
-	import astronautsData from '$lib/data/astronauts.min.json';
-	import stationData from '$lib/data/stations.min.json';
-	import type { Person, StationData } from '$lib/types';
-	import { STATIONS } from '$lib/stations';
-	import { COLOR_BY_OPTIONS, type ColorBy } from '$lib/colors';
-	import { colorChoice, personColor, setColorChoice } from '$lib/color-choice.svelte';
-	import { Filters as FilterState, matches } from '$lib/filters.svelte';
-	import { endMs, isVisitor, personRows, ROW_SORT_OPTIONS, staysByStation, type RowSortKey, type StayRow } from '$lib/station-index';
+	import StationTimeline from '#lib/components/StationTimeline.svelte';
+	import Filters from '#lib/components/Filters.svelte';
+	import Legend from '#lib/components/Legend.svelte';
+	import DetailPanel from '#lib/components/DetailPanel.svelte';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import astronautsData from '#lib/data/astronauts.min.json';
+	import stationData from '#lib/data/stations.min.json';
+	import type { Person, StationData } from '#lib/types.ts';
+	import { STATIONS } from '#lib/stations.ts';
+	import { COLOR_BY_OPTIONS, type ColorBy } from '#lib/colors.ts';
+	import { colorChoice, personColor, setColorChoice } from '#lib/color-choice.svelte.ts';
+	import { Filters as FilterState, matches } from '#lib/filters.svelte.ts';
+	import { endMs, isVisitor, personRows, ROW_SORT_OPTIONS, staysByStation, type RowSortKey, type StayRow } from '#lib/station-index.ts';
 
 	let { data } = $props();
 
@@ -37,10 +37,11 @@
 	// The sort outlasts a change of Station and the filters' Reset. An Expedition link sets it back to first arrival,
 	// which keeps that Expedition's crew together; onNavigate, so the rows are in order before the view scrolls to them.
 	// Then it asks for the scroll: following a link to the Expedition already in focus changes nothing the view would see.
+	// Picking a person is a shallow goto, which isn't following a link: it leaves the sort and the scroll alone.
 	let sort = $state<RowSortKey>('firstArrival');
 	let timeline = $state<StationTimeline>();
-	onNavigate(({ to }) => {
-		if (!to?.url.searchParams.has('expedition')) return;
+	onNavigate(({ to, type, shallow }) => {
+		if ((type === 'goto' && shallow) || !to?.url.searchParams.has('expedition')) return;
 		sort = 'firstArrival';
 		return () => timeline?.reveal();
 	});
@@ -64,7 +65,7 @@
 	const param = (name: string) => (browser ? page.url.searchParams.get(name) : null);
 	const focus = $derived(param('expedition'));
 	// The panel follows the URL when it's navigated to (a Station line in the detail panel), and the URL follows
-	// a click: replaceState doesn't update page.url, so the selection is kept here.
+	// a click: a shallow goto doesn't update page.url, so the selection is kept here.
 	let selected = $state<Person | null>(null);
 	$effect(() => {
 		const s = param('person');
@@ -75,7 +76,7 @@
 		const url = new URL(location.href);
 		if (p) url.searchParams.set('person', p.slug);
 		else url.searchParams.delete('person');
-		replaceState(url, page.state);
+		goto(url, { shallow: true, replace: true, state: page.state });
 	}
 	const aboardNow = $derived(all.filter((r) => r.stay.ongoing).length);
 	const years = $derived(`${life.launched.slice(0, 4)}–${life.deorbited ? life.deorbited.slice(0, 4) : 'now'}`);
@@ -89,7 +90,7 @@
 	<header class="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-zinc-200 px-4 py-2.5 dark:border-zinc-800">
 		<div class="mr-auto min-w-0">
 			<h1 class="text-base font-bold leading-tight tracking-tight">
-				<a href="{base}/stations" class="hover:underline">Piste</a>
+				<a href={resolve('/stations')} class="hover:underline">Piste</a>
 				<span class="font-normal text-zinc-400">· {station.name ?? station.short}</span>
 			</h1>
 			<p class="text-[11px] text-zinc-500 dark:text-zinc-400" title={station.note}>
@@ -102,7 +103,7 @@
 			Station
 			<select
 				value={slug}
-				onchange={(e) => goto(`${base}/stations/${e.currentTarget.value}`)}
+				onchange={(e) => goto(resolve(`stations/${e.currentTarget.value}`))}
 				class="rounded-md border border-zinc-300 bg-transparent px-2 py-1 text-zinc-700 focus:outline-none dark:border-zinc-700 dark:text-zinc-200"
 			>
 				{#each Object.entries(STATIONS) as [key, s] (key)}<option value={key}>{s.short}</option>{/each}
@@ -138,8 +139,8 @@
 		</label>
 
 		<nav class="flex items-center gap-3 text-xs text-zinc-500">
-			<a href="{base}/stations" class="underline-offset-2 hover:text-zinc-800 hover:underline dark:hover:text-zinc-200">All stations</a>
-			<a href="{base}/" class="underline-offset-2 hover:text-zinc-800 hover:underline dark:hover:text-zinc-200">People</a>
+			<a href={resolve('/stations')} class="underline-offset-2 hover:text-zinc-800 hover:underline dark:hover:text-zinc-200">All stations</a>
+			<a href={resolve('/')} class="underline-offset-2 hover:text-zinc-800 hover:underline dark:hover:text-zinc-200">People</a>
 		</nav>
 		<ThemeToggle />
 		<button

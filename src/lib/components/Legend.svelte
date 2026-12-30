@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { Person } from '$lib/types';
-	import type { Filters } from '$lib/filters.svelte';
-	import { colorFor, fullLabelFor, labelFor, valueOf, type ColorBy } from '$lib/colors';
+	import type { Person } from '#lib/types.ts';
+	import type { Filters } from '#lib/filters.svelte.ts';
+	import { colorFor, fullLabelFor, labelFor, valueOf, type ColorBy } from '#lib/colors.ts';
 
 	interface Props {
 		people: Person[];

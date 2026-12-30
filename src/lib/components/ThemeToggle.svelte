@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { theme, cycleTheme } from '$lib/theme.svelte';
+	import { theme, cycleTheme } from '#lib/theme.svelte.ts';
 
 	const labels = { system: 'System', light: 'Light', dark: 'Dark' };
 </script>

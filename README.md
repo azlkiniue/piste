@@ -13,6 +13,8 @@ _Piste_ is an acronym for "People in space timeline" and also a word originating
 
 ## Develop
 
+Needs Bun 1.4 or later: with older versions, most production builds crash.
+
 ```bash
 bun install
 bun --bun run dev        # http://localhost:5173

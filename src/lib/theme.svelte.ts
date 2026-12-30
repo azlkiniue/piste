@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 export type Theme = 'system' | 'light' | 'dark';
 const KEY = 'piste-theme';

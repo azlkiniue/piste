@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { base } from '$app/paths';
-	import metaData from '$lib/data/meta.json';
-	import type { Meta } from '$lib/types';
+	import { resolve } from '$app/paths';
+	import metaData from '#lib/data/meta.json';
+	import type { Meta } from '#lib/types.ts';
 
 	const meta = metaData as Meta;
 	const generated = new Date(meta.generatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -13,8 +13,8 @@
 
 <div class="mx-auto max-w-2xl px-5 py-10 leading-relaxed">
 	<nav class="flex gap-4 text-sm text-zinc-500">
-		<a href="{base}/" class="underline-offset-2 hover:text-zinc-800 hover:underline dark:hover:text-zinc-200">← Back to the timeline</a>
-		<a href="{base}/stations" class="underline-offset-2 hover:text-zinc-800 hover:underline dark:hover:text-zinc-200">Stations</a>
+		<a href={resolve('/')} class="underline-offset-2 hover:text-zinc-800 hover:underline dark:hover:text-zinc-200">← Back to the timeline</a>
+		<a href={resolve('/stations')} class="underline-offset-2 hover:text-zinc-800 hover:underline dark:hover:text-zinc-200">Stations</a>
 	</nav>
 
 	<h1 class="mt-6 text-3xl font-bold tracking-tight">People in space timeline (Piste)</h1>
@@ -32,7 +32,7 @@
 		launches that aborted on the way to orbit but still arced past 80 km (Soyuz 18a in 1975, MS-10 in 2018).
 	</p>
 	<p class="mt-2 text-sm text-zinc-600 dark:text-zinc-300">
-		The <a class="font-medium text-zinc-800 underline-offset-2 hover:underline dark:text-zinc-100" href="{base}/stations">space stations</a>
+		The <a class="font-medium text-zinc-800 underline-offset-2 hover:underline dark:text-zinc-100" href={resolve('/stations')}>space stations</a>
 		page follows the twelve stations that have had a crew, from Salyut 1 to Tiangong. Each bar is an
 		<em>expedition</em> — a station's long-duration crew for one stretch, named as that station named it
 		(Expedition 72, Mir's EO-27, Shenzhou 19). Open a station for everyone who stayed aboard, from the

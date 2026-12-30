@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { Person } from '$lib/types';
-	import { facetCounts, type Filters, type Dim, type FlightType, type StayType } from '$lib/filters.svelte';
-	import { colorFor, fullLabelFor, labelFor } from '$lib/colors';
+	import type { Person } from '#lib/types.ts';
+	import { facetCounts, type Filters, type Dim, type FlightType, type StayType } from '#lib/filters.svelte.ts';
+	import { colorFor, fullLabelFor, labelFor } from '#lib/colors.ts';
 	import Flags from './Flags.svelte';
 
 	interface Props {
@@ -55,9 +55,9 @@
 {#snippet facet(dim: Dim, scroll = false)}
 	<ul class="space-y-0.5 {scroll ? `${dim === 'agency' && fullNames ? 'max-h-80' : 'max-h-52'} overflow-y-auto pr-1 scrollbar-thin` : ''}">
 		{#each entries(counts[dim]) as [value, count] (value)}
-			{@const on = filters.setOf(dim).has(value)}
-			{@const full = fullLabelFor(dim, value)}
-			{@const twoLine = fullNames && !!full}
+			{const on = $derived(filters.setOf(dim).has(value))}
+			{const full = $derived(fullLabelFor(dim, value))}
+			{const twoLine = $derived(fullNames && !!full)}
 			<li>
 				<button
 					class="flex w-full gap-2 rounded px-1.5 py-1 text-left text-[13px] transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 {twoLine

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
-	import { STATIONS } from '$lib/stations';
-	import type { Expedition, StationLife } from '$lib/types';
-	import { makeScale, ticksInView, fitSpan, daysBetween, formatDate, formatDateRange, formatDuration, DAY, MAX_PX_PER_YEAR, YEAR } from '$lib/time-scale';
-	import { colorFor, valueOf } from '$lib/colors';
-	import { personColor, type ColorChoice } from '$lib/color-choice.svelte';
-	import { endMs, expeditionKey, overlaps, type Overlap, type StayRow } from '$lib/station-index';
+	import { STATIONS } from '#lib/stations.ts';
+	import type { Expedition, StationLife } from '#lib/types.ts';
+	import { makeScale, ticksInView, fitSpan, daysBetween, formatDate, formatDateRange, formatDuration, DAY, MAX_PX_PER_YEAR, YEAR } from '#lib/time-scale.ts';
+	import { colorFor, valueOf } from '#lib/colors.ts';
+	import { personColor, type ColorChoice } from '#lib/color-choice.svelte.ts';
+	import { endMs, expeditionKey, overlaps, type Overlap, type StayRow } from '#lib/station-index.ts';
 	import Flags from './Flags.svelte';
 
 	interface Props {
@@ -107,11 +107,11 @@
 
 <!-- An Expedition's bar: on its Station's lane, and on its own when the Station is opened out. -->
 {#snippet bar(exp: Expedition, i: number, top: number, height: number)}
-	{@const g = span(exp.start, exp.end)}
-	{@const rows = crew.get(expeditionKey(exp.station, exp.slug)) ?? []}
-	{@const itsOverlaps = (overlapsByStation.get(exp.station) ?? []).filter((o) => o.earlier === exp || o.later === exp)}
-	{@const values = stripes ? rows.map((r) => valueOf(r.person, stripes)) : []}
-	{@const faded = !!stripes && !!highlight && !values.includes(highlight)}
+	{const g = $derived(span(exp.start, exp.end))}
+	{const rows = $derived(crew.get(expeditionKey(exp.station, exp.slug)) ?? [])}
+	{const itsOverlaps = $derived((overlapsByStation.get(exp.station) ?? []).filter((o) => o.earlier === exp || o.later === exp))}
+	{const values = $derived(stripes ? rows.map((r) => valueOf(r.person, stripes)) : [])}
+	{const faded = $derived(!!stripes && !!highlight && !values.includes(highlight))}
 	<!-- a faded bar doesn't pulse: the pulse animates opacity, and would undo the fading -->
 	<a
 		href={expeditionHref(exp)}
@@ -215,10 +215,10 @@
 
 			<!-- lanes -->
 			{#each stations as life (life.slug)}
-				{@const station = STATIONS[life.slug]}
-				{@const track = span(life.launched, life.deorbited)}
-				{@const exps = byStation.get(life.slug) ?? []}
-				{@const isOpen = open.has(life.slug)}
+				{const station = $derived(STATIONS[life.slug])}
+				{const track = $derived(span(life.launched, life.deorbited))}
+				{const exps = $derived(byStation.get(life.slug) ?? [])}
+				{const isOpen = $derived(open.has(life.slug))}
 				<div class="flex" style="height:{LANE_H}px">
 					<div
 						class="sticky left-0 z-20 flex border-b border-zinc-100 bg-zinc-50 dark:border-zinc-900 dark:bg-zinc-950"
@@ -271,9 +271,9 @@
 						{/each}
 						<!-- Overlaps, across the lanes of the two Expeditions -->
 						{#each overlapsByStation.get(life.slug) ?? [] as o (`${o.earlier.slug} ${o.later.slug}`)}
-							{@const g = span(o.start, o.end)}
-							{@const from = exps.indexOf(o.earlier)}
-							{@const to = exps.indexOf(o.later)}
+							{const g = $derived(span(o.start, o.end))}
+							{const from = $derived(exps.indexOf(o.earlier))}
+							{const to = $derived(exps.indexOf(o.later))}
 							<div
 								class="pointer-events-none absolute bg-amber-500/60"
 								style="left:{LABEL_W + g.x}px; width:{g.w}px; top:{from * EXP_LANE_H + (EXP_LANE_H - EXP_BAR_H) / 2}px; height:{(to - from) * EXP_LANE_H + EXP_BAR_H}px"
@@ -300,7 +300,7 @@
 			<span class="text-zinc-400">· {formatDuration(hover.exp.start, hover.exp.ongoing ? null : hover.exp.end)}</span>
 		</div>
 		{#each hover.overlaps as o (`${o.earlier.slug} ${o.later.slug}`)}
-			{@const days = daysBetween(o.start, o.end)}
+			{const days = $derived(daysBetween(o.start, o.end))}
 			<div class="mt-0.5 text-amber-700 dark:text-amber-400">
 				Overlaps {(o.earlier === hover.exp ? o.later : o.earlier).name}: {formatDateRange(o.start, o.end)} ({days}
 				{days === 1 ? 'day' : 'days'}{o.end ? '' : ' so far'})

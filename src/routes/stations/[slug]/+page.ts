@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { STATIONS } from '$lib/stations';
+import { STATIONS } from '#lib/stations.ts';
 import type { EntryGenerator, PageLoad } from './$types';
 
 // One prerendered page per Station in the registry.

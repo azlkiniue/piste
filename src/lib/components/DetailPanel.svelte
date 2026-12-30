@@ -1,13 +1,13 @@
 <script lang="ts">
-	import type { Person } from '$lib/types';
-	import { formatDate, formatDuration } from '$lib/time-scale';
-	import { colorFor, valueOf, valuesOf, STATUS_LABEL, GENDER_LABEL } from '$lib/colors';
-	import { AGENCIES } from '$lib/agencies';
-	import { STATIONS } from '$lib/stations';
-	import { base } from '$app/paths';
-	import stationData from '$lib/data/stations.min.json';
-	import type { StationData } from '$lib/types';
-	import { expeditionKey, isVisitor } from '$lib/station-index';
+	import type { Person } from '#lib/types.ts';
+	import { formatDate, formatDuration } from '#lib/time-scale.ts';
+	import { colorFor, valueOf, valuesOf, STATUS_LABEL, GENDER_LABEL } from '#lib/colors.ts';
+	import { AGENCIES } from '#lib/agencies.ts';
+	import { STATIONS } from '#lib/stations.ts';
+	import { resolve } from '$app/paths';
+	import stationData from '#lib/data/stations.min.json';
+	import type { StationData } from '#lib/types.ts';
+	import { expeditionKey, isVisitor } from '#lib/station-index.ts';
 	import Flags from './Flags.svelte';
 
 	// Expedition names, for each flight's Station lines: "Expedition 50, 51" rather than the word twice.
@@ -135,7 +135,7 @@
 		</h3>
 		<ul class="mt-1.5 space-y-2">
 			{#each agencies as agency (agency)}
-				{@const about = AGENCIES[agency]}
+				{const about = $derived(AGENCIES[agency])}
 				<li class="flex gap-2.5">
 					<span class="mt-1.5 h-2 w-2 shrink-0 rounded-sm" style="background:{colorFor('agency', agency)}"></span>
 					<div class="min-w-0 leading-snug">
@@ -175,7 +175,7 @@
 					<!-- a line per Stay aboard a Station, to its station view (zoomed to its first Expedition) -->
 					{#each f.stays ?? [] as stay, j (j)}
 						<a
-							href="{base}/stations/{stay.station}{isVisitor(stay) ? '' : `?expedition=${stay.expeditions[0]}`}"
+							href={resolve(`stations/${stay.station}${isVisitor(stay) ? '' : `?expedition=${stay.expeditions[0]}`}`)}
 							class="mt-1 flex items-center gap-1.5 text-[11px] text-zinc-500 underline-offset-2 hover:text-zinc-800 hover:underline dark:text-zinc-400 dark:hover:text-zinc-200"
 						>
 							<svg viewBox="0 0 24 24" class="h-3 w-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12h4M17 12h4M7 9h10v6H7zM12 5v4M12 15v4" /></svg>

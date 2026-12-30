@@ -1,18 +1,18 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { browser } from '$app/environment';
-	import { base } from '$app/paths';
-	import Timeline from '$lib/components/Timeline.svelte';
-	import Filters from '$lib/components/Filters.svelte';
-	import Legend from '$lib/components/Legend.svelte';
-	import DetailPanel from '$lib/components/DetailPanel.svelte';
-	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
-	import astronautsData from '$lib/data/astronauts.min.json';
-	import metaData from '$lib/data/meta.json';
-	import type { Person, Meta } from '$lib/types';
-	import { COLOR_BY_OPTIONS, type ColorBy } from '$lib/colors';
-	import { colorChoice, personColor, setColorChoice } from '$lib/color-choice.svelte';
-	import { Filters as FilterState, applyFilters, SORT_OPTIONS } from '$lib/filters.svelte';
+	import { browser } from '$app/env';
+	import { resolve } from '$app/paths';
+	import Timeline from '#lib/components/Timeline.svelte';
+	import Filters from '#lib/components/Filters.svelte';
+	import Legend from '#lib/components/Legend.svelte';
+	import DetailPanel from '#lib/components/DetailPanel.svelte';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import astronautsData from '#lib/data/astronauts.min.json';
+	import metaData from '#lib/data/meta.json';
+	import type { Person, Meta } from '#lib/types.ts';
+	import { COLOR_BY_OPTIONS, type ColorBy } from '#lib/colors.ts';
+	import { colorChoice, personColor, setColorChoice } from '#lib/color-choice.svelte.ts';
+	import { Filters as FilterState, applyFilters, SORT_OPTIONS } from '#lib/filters.svelte.ts';
 
 	const people = astronautsData as Person[];
 	const meta = metaData as Meta;
@@ -88,8 +88,8 @@
 		</label>
 
 		<nav class="flex items-center gap-3 text-xs text-zinc-500">
-			<a href="{base}/stations" class="underline-offset-2 hover:text-zinc-800 hover:underline dark:hover:text-zinc-200">Stations</a>
-			<a href="{base}/about" class="hidden underline-offset-2 hover:text-zinc-800 hover:underline sm:inline dark:hover:text-zinc-200">About</a>
+			<a href={resolve('/stations')} class="underline-offset-2 hover:text-zinc-800 hover:underline dark:hover:text-zinc-200">Stations</a>
+			<a href={resolve('/about')} class="hidden underline-offset-2 hover:text-zinc-800 hover:underline sm:inline dark:hover:text-zinc-200">About</a>
 		</nav>
 		<ThemeToggle />
 		<button

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { flagUrl } from '$lib/flags';
+	import { flagUrl } from '#lib/flags.ts';
 
 	interface Props {
 		/** Country names, primary first — the primary is drawn in front. */
@@ -46,7 +46,7 @@
 	title={named.join(' · ')}
 >
 	{#each shown as { country, url }, i (country)}
-		{@const style = `left:${i * step}px; width:${size}px; height:${size}px; z-index:${shown.length - i};${i ? ` -webkit-mask-image:${mask}; mask-image:${mask};` : ''}`}
+		{const style = $derived(`left:${i * step}px; width:${size}px; height:${size}px; z-index:${shown.length - i};${i ? ` -webkit-mask-image:${mask}; mask-image:${mask};` : ''}`)}
 		{#if url}
 			<img src={url} alt="" draggable="false" class="absolute top-0 rounded-full outline-1 -outline-offset-1 outline-black/10 dark:outline-white/15" {style} />
 		{:else}

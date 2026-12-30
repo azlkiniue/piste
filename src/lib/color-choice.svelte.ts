@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import type { ColorBy } from './colors';
 
 /** The Colour choice: a person dimension, or the station overview's neutral "expedition" option. */

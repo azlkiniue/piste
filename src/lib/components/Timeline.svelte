@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { Person, Flight } from '$lib/types';
-	import { makeScale, timeTicks, formatDate, formatDuration, DAY, YEAR } from '$lib/time-scale';
-	import { colorFor, valueOf, type ColorBy } from '$lib/colors';
+	import type { Person, Flight } from '#lib/types.ts';
+	import { makeScale, timeTicks, formatDate, formatDuration, DAY, YEAR } from '#lib/time-scale.ts';
+	import { colorFor, valueOf, type ColorBy } from '#lib/colors.ts';
 	import Flags from './Flags.svelte';
 
 	interface Props {
@@ -136,8 +136,8 @@
 
 				<!-- rows -->
 				{#each people as p (p.slug)}
-					{@const color = colorFor(colorBy, valueOf(p, colorBy))}
-					{@const selected = p.slug === selectedSlug}
+					{const color = $derived(colorFor(colorBy, valueOf(p, colorBy)))}
+					{const selected = $derived(p.slug === selectedSlug)}
 					<div
 						class="group flex cursor-pointer {selected
 							? 'bg-zinc-200/70 dark:bg-zinc-800/70'
@@ -163,10 +163,9 @@
 						</div>
 						<div class="relative flex-1 border-b border-zinc-100/70 dark:border-zinc-900/70">
 							{#each p.flights as f, i (i)}
-								{@const g = geom(f)}
+								{const g = $derived(geom(f))}
 								<div
-									class="absolute top-1/2 -translate-y-1/2 rounded-[2px] {f.ongoing ? 'piste-ongoing piste-pulse' : ''}"
-									class:opacity-80={!f.orbital}
+									class="absolute top-1/2 -translate-y-1/2 rounded-[2px] {f.ongoing ? 'piste-ongoing piste-pulse' : ''} {f.orbital ? '' : 'opacity-80'}"
 									style="left:{g.x}px; width:{g.w}px; height:{f.orbital ? 13 : 9}px; background:{color}; {f.orbital
 										? ''
 										: `outline:1px solid ${color}; background:transparent;`}"
