@@ -1,0 +1,4 @@
+# Run package scripts under Bun, with or without `--bun`. Node lists src/routes in a different
+# order, so mixing the two renumbers SvelteKit's generated routes under a running dev server.
+[run]
+bun = true

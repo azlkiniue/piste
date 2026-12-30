@@ -24,6 +24,8 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --frozen-lockfile
+      - run: bun test
+      - run: bun run check
       - name: Build (with repo-name base path for a project site)
         env:
           BASE_PATH: /${{ github.event.repository.name }}
